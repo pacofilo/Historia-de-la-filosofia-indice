@@ -108,11 +108,10 @@
         .paneles { align-items: start; }
         .reel { position: relative; width: 100%; aspect-ratio: 4 / 5; overflow: hidden; background: var(--c); }
         /* Instagram exige 326px de ancho: se escala al panel y se oculta su cabecera (54px) */
-        .reel iframe { position: absolute; top: 0; left: 0; width: 326px; height: 600px; border: 0; transform-origin: 0 0; margin-top: -16.6%; }
+        .reel iframe { position: absolute; top: 0; left: 0; width: 326px; height: 600px; border: 0; transform-origin: 0 0; clip-path: inset(54px 0 138.5px 0); }
         .reel-salir { display: none; }
-        .reel:fullscreen, .reel.grande { display: flex; justify-content: center; align-items: center; background: #000; aspect-ratio: auto; }
+        .reel:fullscreen, .reel.grande { background: #000; aspect-ratio: auto; }
         .reel.grande { position: fixed; inset: 0; z-index: 200; width: auto; }
-        .reel:fullscreen iframe, .reel.grande iframe { position: static; margin: 0; width: min(540px, 100%); height: 100%; background: #fff; }
         .reel:fullscreen .reel-salir, .reel.grande .reel-salir { display: block; position: absolute; top: 12px; right: 12px; border: 0; border-radius: 999px; background: #fff; padding: 8px 16px; font: inherit; font-size: 14px; cursor: pointer; }
         .reel-ampliar { align-self: flex-start; margin-top: 6px; border: 0; border-radius: 999px; background: var(--bg-secondary); padding: 8px 14px; font: inherit; font-size: 13px; cursor: pointer; }
         .panel:hover .reel { cursor: pointer; }
@@ -168,9 +167,12 @@
 (function () {
     document.querySelectorAll('.reel').forEach(function (caja) {
         var marco = caja.querySelector('iframe');
+        // Del reproductor (326px de ancho) solo se ve el vídeo: 407,5px de alto bajo una cabecera de 54px
         function ajustar() {
-            if (caja.matches(':fullscreen') || caja.classList.contains('grande')) { marco.style.transform = 'none'; return; }
-            marco.style.transform = 'scale(' + caja.clientWidth / 326 + ')';
+            var W = caja.clientWidth, H = caja.clientHeight;
+            var e = Math.min(W / 326, H / 407.5);
+            var x = (W - 326 * e) / 2, y = (H - 407.5 * e) / 2 - 54 * e;
+            marco.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + e + ')';
         }
         new ResizeObserver(ajustar).observe(caja);
         document.addEventListener('fullscreenchange', ajustar);
