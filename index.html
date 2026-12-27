@@ -455,7 +455,11 @@
             <span class="featured-cta">👉 Pincha aquí para ir a videopódcast</span>
         </div>
         <div class="featured-content">
-            <span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Fredoka',sans-serif;font-weight:600;font-size:20px;color:#fff;opacity:.7">🎙️ Vídeo próximamente</span>
+            <video class="featured-content-video" autoplay muted loop playsinline preload="metadata" poster="videos/videopodcast-featured.jpg" aria-label="Vídeos y pódcasts de filosofía (generado con IA)">
+                <source src="videos/videopodcast-featured.mp4" type="video/mp4">
+            </video>
+            <button type="button" class="featured-mute-btn" aria-label="Activar sonido" onclick="event.preventDefault(); event.stopPropagation(); toggleSound(this);">🔇</button>
+            <button type="button" class="featured-fullscreen-btn" aria-label="Ver a pantalla completa" onclick="event.preventDefault(); event.stopPropagation(); toggleFullscreen(this);">⛶</button>
         </div>
         <div class="featured-arrow">→</div>
     </a>
