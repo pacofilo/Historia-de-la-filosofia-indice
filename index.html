@@ -300,10 +300,10 @@
             <button type="button" class="featured-fullscreen-btn" aria-label="Ver a pantalla completa" onclick="event.preventDefault(); event.stopPropagation(); toggleFullscreen(this);">⛶</button>
         </div>
         <div class="featured-content">
-            <video class="featured-content-video autoplay-sound" autoplay loop playsinline preload="metadata" aria-label="Autores PAU">
+            <video class="featured-content-video" autoplay muted loop playsinline preload="metadata" aria-label="Autores PAU">
                 <source src="videos/Filósofos%20vídeo.mp4" type="video/mp4">
             </video>
-            <button type="button" class="featured-mute-btn featured-mute-btn--labeled" aria-label="Silenciar sonido" onclick="event.preventDefault(); event.stopPropagation(); toggleSound(this);"><span class="vmb-icon">🔊</span><span class="vmb-label">Silenciar sonido</span></button>
+            <button type="button" class="featured-mute-btn featured-mute-btn--labeled" aria-label="Activar sonido" onclick="event.preventDefault(); event.stopPropagation(); toggleSound(this);"><span class="vmb-icon">🔇</span><span class="vmb-label">Activar sonido</span></button>
             <button type="button" class="featured-fullscreen-btn" aria-label="Ver a pantalla completa" onclick="event.preventDefault(); event.stopPropagation(); toggleFullscreen(this);">⛶</button>
         </div>
         <div class="featured-arrow">→</div>
@@ -500,21 +500,6 @@ function toggleFullscreen(btn) {
     else if (video.webkitRequestFullscreen) video.webkitRequestFullscreen();
     else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
 }
-
-// Vídeo que debe empezar con sonido activado por defecto (si el navegador lo permite)
-document.querySelectorAll('video.autoplay-sound').forEach((v) => {
-    const btn = v.nextElementSibling;
-    v.muted = false;
-    const playPromise = v.play();
-    if (playPromise !== undefined) {
-        playPromise.catch(() => {
-            // El navegador bloquea el autoplay con sonido: reproducimos silenciado como alternativa
-            v.muted = true;
-            v.play().catch(() => {});
-            setButtonMutedUI(btn, true);
-        });
-    }
-});
 
 // Carga una imagen significativa y de dominio público por época, vía la API de Wikipedia
 (async () => {
