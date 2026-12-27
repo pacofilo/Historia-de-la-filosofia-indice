@@ -105,6 +105,14 @@
         .footer { max-width: 1280px; margin: 0 auto; padding: 24px 20px; border-top: 1px solid var(--border); text-align: center; }
         .footer p { font-size: 13px; color: var(--text-tertiary); }
         @media (max-width: 640px) { .header-inner { padding: 14px 16px; } .main { padding: 40px 16px 70px; } .box { padding: 20px; } }
+        .visor { margin: auto; width: min(540px, calc(100% - 24px)); max-height: 94vh; padding: 0; border: 0; border-radius: var(--radius); background: var(--bg-card); color: var(--text-primary); overflow: auto; }
+        .visor::backdrop { background: rgba(0,0,0,0.72); }
+        .visor-barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; }
+        .visor-barra h2 { font-family: 'Fredoka', sans-serif; font-size: 20px; }
+        .visor-barra button { border: 0; border-radius: 999px; background: var(--bg-secondary); padding: 8px 16px; font: inherit; font-size: 14px; cursor: pointer; }
+        .visor iframe { display: block; width: 100%; height: min(760px, calc(94vh - 110px)); border: 0; }
+        .visor-pie { padding: 10px 16px 14px; text-align: center; font-size: 14px; }
+        .visor-pie a { color: var(--accent); }
     </style>
 </head>
 <body>
@@ -123,10 +131,10 @@
     </div>
 
     <div class="paneles">
-        <div class="panel" style="--c:#B23A48">
+        <a class="panel" style="--c:#B23A48" href="https://www.instagram.com/reel/DhEiEptu2au/" target="_blank" rel="noopener" data-embed="https://www.instagram.com/reel/DhEiEptu2au/embed/captioned/" data-titulo="Sócrates">
             <svg viewBox="0 0 120 100" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 26h48v36H20zM39 36l14 8-14 8z"/><path d="M84 34a7 7 0 0 1 14 0v14a7 7 0 0 1-14 0zM78 46a13 13 0 0 0 26 0M91 59v11M83 70h16"/></svg>
-            <span class="panel-body"><span class="panel-title">Próximamente</span><span class="panel-desc">Aquí irá un vídeo.</span></span>
-        </div>
+            <span class="panel-body"><span class="panel-title">Sócrates</span><span class="panel-desc">Ver el vídeo de Filosofías para Vivir.</span></span>
+        </a>
         <div class="panel" style="--c:#8A5A2B">
             <svg viewBox="0 0 120 100" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 26h48v36H20zM39 36l14 8-14 8z"/><path d="M84 34a7 7 0 0 1 14 0v14a7 7 0 0 1-14 0zM78 46a13 13 0 0 0 26 0M91 59v11M83 70h16"/></svg>
             <span class="panel-body"><span class="panel-title">Próximamente</span><span class="panel-desc">Aquí irá un vídeo.</span></span>
@@ -149,6 +157,36 @@
 <footer class="footer">
     <p>Materiales elaborados por Francisco Jiménez Amor · Dpto. de Filosofía · IES Alquipir de Cehegín</p>
 </footer>
+
+<dialog class="visor" id="visor" aria-labelledby="visor-titulo">
+    <div class="visor-barra"><h2 id="visor-titulo"></h2><button type="button" id="visor-cerrar">Cerrar ✕</button></div>
+    <div id="visor-video"></div>
+    <p class="visor-pie"><a id="visor-enlace" target="_blank" rel="noopener">Ver en Instagram</a></p>
+</dialog>
+<script>
+(function () {
+    var visor = document.getElementById('visor');
+    if (!visor.showModal) return; // sin soporte: el panel abre Instagram
+    var caja = document.getElementById('visor-video');
+    document.querySelectorAll('.panel[data-embed]').forEach(function (panel) {
+        panel.addEventListener('click', function (e) {
+            e.preventDefault();
+            var marco = document.createElement('iframe');
+            marco.src = panel.dataset.embed;
+            marco.title = panel.dataset.titulo;
+            marco.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+            marco.allowFullscreen = true;
+            caja.replaceChildren(marco);
+            document.getElementById('visor-titulo').textContent = panel.dataset.titulo;
+            document.getElementById('visor-enlace').href = panel.href;
+            visor.showModal();
+        });
+    });
+    document.getElementById('visor-cerrar').addEventListener('click', function () { visor.close(); });
+    visor.addEventListener('click', function (e) { if (e.target === visor) visor.close(); });
+    visor.addEventListener('close', function () { caja.replaceChildren(); }); // detiene el vídeo
+})();
+</script>
 
 </body>
 </html>
