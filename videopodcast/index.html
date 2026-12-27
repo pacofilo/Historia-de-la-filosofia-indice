@@ -84,7 +84,7 @@
         @media (max-width: 760px) { .paneles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
         @media (max-width: 460px) { .paneles { grid-template-columns: 1fr; } }
         .panel { display: flex; flex-direction: column; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-md); overflow: hidden; text-decoration: none; color: inherit; transition: transform 0.2s ease, box-shadow 0.2s ease; }
-        .panel:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(0,0,0,0.16); }
+        .panel:hover:not(:has(.reel)) { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(0,0,0,0.16); }
         .panel:focus-visible { outline: 3px solid #3B82B6; outline-offset: 3px; }
         .panel svg { display: block; width: 100%; height: 130px; padding: 14px; background: var(--c); }
         .panel-body { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px 22px; }
@@ -105,14 +105,17 @@
         .footer { max-width: 1280px; margin: 0 auto; padding: 24px 20px; border-top: 1px solid var(--border); text-align: center; }
         .footer p { font-size: 13px; color: var(--text-tertiary); }
         @media (max-width: 640px) { .header-inner { padding: 14px 16px; } .main { padding: 40px 16px 70px; } .box { padding: 20px; } }
-        .visor { margin: auto; width: min(540px, calc(100% - 24px)); max-height: 94vh; padding: 0; border: 0; border-radius: var(--radius); background: var(--bg-card); color: var(--text-primary); overflow: auto; }
-        .visor::backdrop { background: rgba(0,0,0,0.72); }
-        .visor-barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; }
-        .visor-barra h2 { font-family: 'Fredoka', sans-serif; font-size: 20px; }
-        .visor-barra button { border: 0; border-radius: 999px; background: var(--bg-secondary); padding: 8px 16px; font: inherit; font-size: 14px; cursor: pointer; }
-        .visor iframe { display: block; width: 100%; height: min(760px, calc(94vh - 110px)); border: 0; }
-        .visor-pie { padding: 10px 16px 14px; text-align: center; font-size: 14px; }
-        .visor-pie a { color: var(--accent); }
+        .panel svg { flex: 1 0 130px; }
+        .reel { position: relative; width: 100%; aspect-ratio: 4 / 5; overflow: hidden; background: var(--c); }
+        /* Instagram exige 326px de ancho: se escala al panel y se oculta su cabecera (54px) */
+        .reel iframe { position: absolute; top: 0; left: 0; width: 326px; height: 600px; border: 0; transform-origin: 0 0; margin-top: -16.6%; }
+        .reel-salir { display: none; }
+        .reel:fullscreen, .reel.grande { display: flex; justify-content: center; align-items: center; background: #000; aspect-ratio: auto; }
+        .reel.grande { position: fixed; inset: 0; z-index: 200; width: auto; }
+        .reel:fullscreen iframe, .reel.grande iframe { position: static; margin: 0; width: min(540px, 100%); height: 100%; background: #fff; }
+        .reel:fullscreen .reel-salir, .reel.grande .reel-salir { display: block; position: absolute; top: 12px; right: 12px; border: 0; border-radius: 999px; background: #fff; padding: 8px 16px; font: inherit; font-size: 14px; cursor: pointer; }
+        .reel-ampliar { align-self: flex-start; margin-top: 6px; border: 0; border-radius: 999px; background: var(--bg-secondary); padding: 8px 14px; font: inherit; font-size: 13px; cursor: pointer; }
+        .panel:hover .reel { cursor: pointer; }
     </style>
 </head>
 <body>
@@ -131,10 +134,13 @@
     </div>
 
     <div class="paneles">
-        <a class="panel" style="--c:#B23A48" href="https://www.instagram.com/reel/DhEiEptu2au/" target="_blank" rel="noopener" data-embed="https://www.instagram.com/reel/DhEiEptu2au/embed/captioned/" data-titulo="Sócrates">
-            <svg viewBox="0 0 120 100" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 26h48v36H20zM39 36l14 8-14 8z"/><path d="M84 34a7 7 0 0 1 14 0v14a7 7 0 0 1-14 0zM78 46a13 13 0 0 0 26 0M91 59v11M83 70h16"/></svg>
-            <span class="panel-body"><span class="panel-title">Sócrates</span><span class="panel-desc">Ver el vídeo de Filosofías para Vivir.</span></span>
-        </a>
+        <div class="panel" style="--c:#B23A48">
+            <div class="reel" id="reel-socrates">
+                <iframe src="https://www.instagram.com/reel/DhEiEptu2au/embed/" title="Vídeo: Sócrates" scrolling="no" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+                <button type="button" class="reel-salir">Salir ✕</button>
+            </div>
+            <span class="panel-body"><span class="panel-title">Sócrates</span><span class="panel-desc">Vídeo de Filosofías para Vivir.</span><button type="button" class="reel-ampliar" data-reel="reel-socrates">⛶ Pantalla completa</button></span>
+        </div>
         <div class="panel" style="--c:#8A5A2B">
             <svg viewBox="0 0 120 100" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 26h48v36H20zM39 36l14 8-14 8z"/><path d="M84 34a7 7 0 0 1 14 0v14a7 7 0 0 1-14 0zM78 46a13 13 0 0 0 26 0M91 59v11M83 70h16"/></svg>
             <span class="panel-body"><span class="panel-title">Próximamente</span><span class="panel-desc">Aquí irá un vídeo.</span></span>
@@ -158,33 +164,28 @@
     <p>Materiales elaborados por Francisco Jiménez Amor · Dpto. de Filosofía · IES Alquipir de Cehegín</p>
 </footer>
 
-<dialog class="visor" id="visor" aria-labelledby="visor-titulo">
-    <div class="visor-barra"><h2 id="visor-titulo"></h2><button type="button" id="visor-cerrar">Cerrar ✕</button></div>
-    <div id="visor-video"></div>
-    <p class="visor-pie"><a id="visor-enlace" target="_blank" rel="noopener">Ver en Instagram</a></p>
-</dialog>
 <script>
 (function () {
-    var visor = document.getElementById('visor');
-    if (!visor.showModal) return; // sin soporte: el panel abre Instagram
-    var caja = document.getElementById('visor-video');
-    document.querySelectorAll('.panel[data-embed]').forEach(function (panel) {
-        panel.addEventListener('click', function (e) {
-            e.preventDefault();
-            var marco = document.createElement('iframe');
-            marco.src = panel.dataset.embed;
-            marco.title = panel.dataset.titulo;
-            marco.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
-            marco.allowFullscreen = true;
-            caja.replaceChildren(marco);
-            document.getElementById('visor-titulo').textContent = panel.dataset.titulo;
-            document.getElementById('visor-enlace').href = panel.href;
-            visor.showModal();
+    document.querySelectorAll('.reel').forEach(function (caja) {
+        var marco = caja.querySelector('iframe');
+        function ajustar() {
+            if (caja.matches(':fullscreen') || caja.classList.contains('grande')) { marco.style.transform = 'none'; return; }
+            marco.style.transform = 'scale(' + caja.clientWidth / 326 + ')';
+        }
+        new ResizeObserver(ajustar).observe(caja);
+        document.addEventListener('fullscreenchange', ajustar);
+        function salir() {
+            if (document.fullscreenElement) document.exitFullscreen();
+            caja.classList.remove('grande'); ajustar();
+        }
+        document.querySelector('[data-reel="' + caja.id + '"]').addEventListener('click', function () {
+            // iPhone no permite pantalla completa en este elemento: se amplía a toda la ventana
+            function ampliar() { caja.classList.add('grande'); ajustar(); }
+            if (caja.requestFullscreen) caja.requestFullscreen().catch(ampliar); else ampliar();
         });
+        caja.querySelector('.reel-salir').addEventListener('click', salir);
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') salir(); });
     });
-    document.getElementById('visor-cerrar').addEventListener('click', function () { visor.close(); });
-    visor.addEventListener('click', function (e) { if (e.target === visor) visor.close(); });
-    visor.addEventListener('close', function () { caja.replaceChildren(); }); // detiene el vídeo
 })();
 </script>
 
